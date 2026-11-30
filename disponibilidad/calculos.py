@@ -48,10 +48,18 @@ def inicio_semana(fecha):
     return fecha - datetime.timedelta(days=fecha.weekday())
 
 
+def fechas_feriado(desde, hasta):
+    """Conjunto de fechas feriado entre `desde` y `hasta` (inclusive): no cuentan oferta."""
+    from .models import Feriado
+
+    return set(Feriado.objects.filter(fecha__range=(desde, hasta)).values_list("fecha", flat=True))
+
+
 def guardar_historial_semana(inicio, ofertas=None, bloqueos=None):
     """Regraba en OfertaDiaria las fechas lunes-sábado de la semana que parte en
     `inicio`, a partir de la oferta y los bloqueos dados (por defecto, los vigentes en
-    la base). Es idempotente: reimportar la misma semana reemplaza sus filas."""
+    la base). Es idempotente: reimportar la misma semana reemplaza sus filas.
+    Los feriados quedan sin oferta (no se graba fila)."""
     import datetime
     from collections import defaultdict
 
@@ -69,9 +77,10 @@ def guardar_historial_semana(inicio, ofertas=None, bloqueos=None):
 
     duraciones = dict(Medico.objects.values_list("id", "duracion_consulta_min"))
     fechas = [inicio + datetime.timedelta(days=d) for d in range(6)]
+    feriados = fechas_feriado(fechas[0], fechas[-1])
     nuevas = []
     for (medico_id, dia), lista in of.items():
-        if dia > 5:
+        if dia > 5 or fechas[dia] in feriados:
             continue
         duracion = duraciones.get(medico_id) or 15
         brutos = minutos_brutos(lista)

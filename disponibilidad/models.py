@@ -49,6 +49,23 @@ class BloqueoMedico(models.Model):
         return f"{self.medico} — día {self.dia_semana} {self.hora_inicio}-{self.hora_fin}"
 
 
+class Feriado(models.Model):
+    """Día feriado: el centro no atiende, así que no se cuenta oferta ese día aunque
+    la plantilla semanal de Sked24 lo traiga (Sked24 no bloquea feriados a los
+    médicos, solo a algunos equipos)."""
+
+    fecha = models.DateField(unique=True)
+    nombre = models.CharField(max_length=100)
+
+    class Meta:
+        verbose_name = "Feriado"
+        verbose_name_plural = "Feriados"
+        ordering = ["fecha"]
+
+    def __str__(self):
+        return f"{self.fecha:%d/%m/%Y} — {self.nombre}"
+
+
 class OfertaDiaria(models.Model):
     """Historial de la oferta de cada médico por fecha concreta: cuántas citas caben
     ese día y cuántas quedan cubiertas por bloqueos. A diferencia de OfertaMedico y

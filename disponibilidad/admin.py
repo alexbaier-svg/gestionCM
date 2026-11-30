@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import BloqueoMedico, OfertaDiaria, OfertaMedico
+from .models import BloqueoMedico, Feriado, OfertaDiaria, OfertaMedico
+
+
+@admin.register(Feriado)
+class FeriadoAdmin(admin.ModelAdmin):
+    list_display = ["fecha", "nombre"]
+    list_filter = ["fecha"]
+    search_fields = ["nombre"]
 
 
 @admin.register(OfertaMedico)

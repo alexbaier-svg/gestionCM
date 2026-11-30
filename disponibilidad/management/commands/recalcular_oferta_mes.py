@@ -22,7 +22,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Sum
 
-from disponibilidad.calculos import guardar_historial_semana, minutos_brutos, minutos_libres
+from disponibilidad.calculos import fechas_feriado, guardar_historial_semana, minutos_brutos, minutos_libres
 from disponibilidad.importador import importar_bloqueos_xlsx, importar_oferta_xlsx
 from disponibilidad.models import OfertaDiaria
 from medicos.models import Medico
@@ -93,10 +93,13 @@ class Command(BaseCommand):
             for x in ofs: of[(x.medico_id, x.dia_semana)].append(x)
             for x in bls: bl[(x.medico_id, x.dia_semana)].append(x)
             res = defaultdict(lambda: [0, 0])
+            feriados = fechas_feriado(lunes, lunes + datetime.timedelta(days=5))
             for (mid, dia), lista in of.items():
                 fecha = lunes + datetime.timedelta(days=dia)
                 if dia > 5 or fecha.month != mes or fecha.year != anio or mid not in medicos:
                     continue  # solo lun–sáb del mes pedido y médicos del plantel activo
+                if fecha in feriados:
+                    continue  # feriado: el centro no atiende (Sked24 no lo bloquea)
                 g, dur = medicos[mid]
                 br = minutos_brutos(lista)
                 li = minutos_libres(lista, bl.get((mid, dia), []))

@@ -11,6 +11,21 @@ from medicos.models import Medico
 from .models import OfertaDiaria
 
 
+class FeriadosTests(TestCase):
+    def test_feriado_no_cuenta_oferta_en_historial(self):
+        from .calculos import guardar_historial_semana
+        from .models import Feriado, OfertaMedico
+
+        medico = Medico.objects.create(nombre_completo="URRUTIA X", rut="9", duracion_consulta_min=15)
+        # Martes y viernes de 9:00 a 10:00 = 4 citas cada día. Semana del 7/12/2026: el martes 8 es feriado.
+        ofertas = [OfertaMedico(medico=medico, dia_semana=d, hora_inicio=datetime.time(9),
+                                hora_fin=datetime.time(10)) for d in (1, 4)]
+        self.assertTrue(Feriado.objects.filter(fecha=datetime.date(2026, 12, 8)).exists())  # cargado por migración
+        guardar_historial_semana(datetime.date(2026, 12, 7), ofertas=ofertas, bloqueos=[])
+        filas = dict(OfertaDiaria.objects.values_list("fecha", "oferta"))
+        self.assertEqual(filas, {datetime.date(2026, 12, 11): 4})
+
+
 class ExcelOfertaMensualTests(TestCase):
     def setUp(self):
         usuario = User.objects.create_user("recep", password="x")
