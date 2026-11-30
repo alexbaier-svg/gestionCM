@@ -230,6 +230,19 @@ def oferta_mensual(request):
     }
     if request.GET.get("formato") == "pdf":
         return _pdf_oferta_mensual(contexto)
+    if request.GET.get("formato") == "xlsx" and meses:
+        from django.http import HttpResponse
+
+        from .excel_oferta import generar_excel_oferta_mensual
+
+        respuesta = HttpResponse(
+            generar_excel_oferta_mensual(contexto),
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        respuesta["Content-Disposition"] = (
+            f'attachment; filename="oferta_bruta_{contexto["mes_elegido"]}.xlsx"'
+        )
+        return respuesta
     return render(request, "disponibilidad/oferta_mensual.html", contexto)
 
 
