@@ -93,9 +93,48 @@ Modelo **mixto**, acordado con el usuario:
 - Los archivos fuente (`AGENDA.xlsx`, `BOX.xlsx`, los CSV de citas) **no se versionan** — están
   en `.gitignore` porque traen datos de contacto del personal médico y/o de pacientes.
 
-## Estado del proyecto
-En producción, con datos reales cargados. Interfaz en transición: del admin de Django crudo
-hacia pantallas propias simples (ver "Diseño de la interfaz" arriba).
+## Estado del proyecto (al 30/11/2026)
+En producción, con datos reales cargados y uso semanal. Las pantallas propias ya
+reemplazaron al admin de Django como interfaz principal. Además de lo descrito arriba,
+el sistema tiene:
+- App `disponibilidad`: importación de Oferta y Bloqueos (Excel de Sked24), mapa de calor,
+  alertas y el menú **Oferta médicos** (historial mensual por médico, exportable a PDF).
+- App `presentacion`: la **Reunión semanal** de gestión (diapositivas armadas con scripts
+  directamente contra la base de producción; no tiene pantalla de edición).
+- Rol **Reuniones**, además de Administrador, Recepción y Médico.
+
+## Documentos de referencia: leer antes de trabajar en cada tema
+`CLAUDE.md` es lo único que se carga solo. Según la tarea, **leer primero**:
+- **Reunión semanal / cifras de oferta y bloqueos** → `REUNIONES.md`. Tiene cómo conectarse
+  a producción sin guardar credenciales, la estructura estándar de diapositivas, los
+  comandos `recalcular_oferta_mes` y `actualizar_reunion`, los bugs de los importadores
+  que no hay que repetir, el formato de números (**decimales con coma**: `6,6%`,
+  `-0,6 pts`; miles con punto: `3.208`) y el cálculo de "consultas diarias necesarias".
+- **Nuevo sistema de asignación de boxes** → `ASIGNACION_BOXES.md`. Diseño acordado pero
+  **todavía no aprobado para construir**: el usuario está revisando la maqueta clickeable
+  (enlace dentro del documento). No implementar sin su confirmación.
+- **Sistema en general** (modelos, pantallas, roles, despliegue) → `DOCUMENTACION.md`
+  (su texto principal es de julio 2026; lo más nuevo está en los otros dos documentos).
+
+## Pendientes al 30/11/2026
+- **Usabilidad Autopago, semana del 16 al 21 de noviembre**: el usuario aún no entrega el
+  dato. Cuando llegue, agregarlo a la diapositiva 6 de la reunión del **23/11/2026**
+  (después de "9 al 14 Nov") y recalcular el promedio de noviembre. Si se arma la reunión
+  del 30/11 antes, esa semana también falta allí.
+- **Maqueta de asignación de boxes**: esperando comentarios del usuario
+  (ver `ASIGNACION_BOXES.md`, sección 9, para las preguntas abiertas).
+- **API de Sked24**: sin avance; falta que soporte entregue los endpoints. La guía en PDF
+  (`API Guide _ Sked24 Support Portal.pdf`) está en la carpeta pero no en el repositorio.
+- Datos por revisar: Contreras Neira Paola sin box; "Box 203" del Dr. Beneyte (probable
+  error de tipeo); médicos creados con RUT provisorio `SIN-RUT-xxxx` (ver `REUNIONES.md`).
+
+## Notas para trabajar en este equipo
+- Git no tiene identidad configurada aquí; los commits se firman con la misma de los
+  anteriores: `git -c user.name="Baier" -c user.email="WG23343@woodgrain.com" commit ...`.
+- Hacer `git fetch` antes de subir: el otro equipo también sube cambios a `master`.
+- Cada push a `master` despliega solo en Railway; subir solo cuando el usuario lo pida.
+- Node.js está instalado (`C:\Program Files\nodejs\node.exe`), útil para revisar
+  JavaScript (`node --check`) antes de publicar.
 
 ## Convenciones
 - Idioma de la interfaz y del código de dominio (modelos, variables de negocio): español.
