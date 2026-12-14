@@ -86,9 +86,13 @@ diapositivas es:
 4. Meta del mes en curso (`meta_agosto.html` — el nombre de archivo quedó así pero se
    usa para cualquier mes) — tabla de ventas semanales + meta + consultas diarias
    necesarias.
-5. Experiencia Paciente (`experiencia_paciente.html`) — Total/ACHS/No Ley, acumulado
+5. Proyección del mes (`meta_agosto.html`, título "Proyección Diciembre") — venta
+   proyectada al cierre vs. presupuesto y vs. real del mismo mes del año anterior.
+   Agregada en la reunión del 14/12/2026 a pedido de gerencia; el usuario la considera
+   muy útil. Ver "Diapositiva de Proyección" más abajo.
+6. Experiencia Paciente (`experiencia_paciente.html`) — Total/ACHS/No Ley, acumulado
    mes.
-6. Usabilidad Autopago (`usabilidad_autopago_semanal.html`) — **serie histórica
+7. Usabilidad Autopago (`usabilidad_autopago_semanal.html`) — **serie histórica
    semanal + promedio** (nunca reemplazar por un solo dato: siempre agregar la semana
    nueva a la lista `stats` existente y recalcular el promedio).
 
@@ -112,6 +116,45 @@ quedan en el mes, contando desde el lunes de la semana de la reunión`, redondea
 Ej. reunión 16/11/2026: (9.562 − 4.527) ÷ 11 = 458. `venta_total` debe ser siempre la
 suma de `ventas_semanales`. Confirmar con el usuario la venta de la semana antes de
 cargarla (en la reunión del 16/11 se cargó un valor errado y hubo que corregirlo).
+
+### Diapositiva de Proyección (consultas médicas del mes)
+
+Gerencia envía una tabla "Actividad / Real '26 / Py '26 / Ppto '26 / Real '25 / Var %"
+y pide comparar contra la proyección. Usar la línea **CONSULTAS MÉDICAS**. Su "Real '26"
+suele venir atrasado respecto de nuestras ventas (el 14/12 traían 3.394 y nosotros
+3.642): proyectar siempre con **nuestras** ventas semanales.
+
+Método (acordado con el usuario el 14/12/2026):
+1. **Tasa de venta** = ventas reales del mes ÷ oferta efectiva (oferta − bloqueos) de
+   esas mismas semanas, sacada del historial `OfertaDiaria`. Ej. 1–12 dic: 3.642 ÷ 5.010
+   = 72,7%.
+2. **Oferta efectiva que queda**: suma por día de `OfertaDiaria` desde el lunes de la
+   reunión hasta fin de mes (ya excluye feriados). La semana en curso sale de la
+   importación de ese lunes; las siguientes se regeneran con los mismos archivos
+   (`recalcular_oferta_mes --solo-lunes ... --guardar-historial`).
+3. **24 y 31 de diciembre = media jornada**: su oferta efectiva se cuenta a la mitad.
+   Revisar con el usuario si hay otros días de jornada reducida.
+4. **Venta proyectada por semana** = oferta efectiva × tasa (redondeo half-up).
+   Proyección del mes = ventas reales + proyectadas.
+5. Variación % = (proyección − referencia) ÷ referencia, contra el presupuesto y
+   contra el real del mismo mes del año anterior (ambos los da el usuario o la tabla
+   de gerencia).
+
+Contexto de la diapositiva (`meta_agosto.html`, sin cambios de código):
+- `kpis`: Proyección del mes, Presupuesto, Real mismo mes año anterior (azul `#1E2761`)
+  y "VAR % VS REAL 2025" (verde `#1E7A34` si es positiva, rojo `#C0392B` si es negativa).
+- `kpi_destacado`: "VAR % VS PRESUPUESTO", con el supuesto en `detalle` (ej. "Se vende
+  el 72,7% de la oferta efectiva (real 1-12 Dic); 24 y 31 Dic media jornada").
+- `ventas_semanales`: semanas reales marcadas "(real)" y futuras "(proyección)", con
+  venta y oferta efectiva; `venta_total` = proyección. Todo en formato chileno (`8.438`,
+  `-5,3%`).
+
+Resultado del 14/12/2026: proyección **8.438** vs. presupuesto 8.914 (**-5,3%**) y vs.
+real dic 2025 7.397 (**+14,1%**). Sin media jornada habría sido 8.664 (-2,8% / +17,1%).
+La proyección de gerencia ese día era 8.303.
+
+Para insertarla en una reunión ya creada, correr las diapositivas siguientes un lugar
+(`orden` + 1, de la última hacia atrás) y crearla con `orden` = posición de Meta + 1.
 
 ### Usabilidad Autopago: el dato llega con desfase
 
@@ -198,6 +241,10 @@ tercer punto** antes de asumir que los datos están bien.
 - Criterio de cálculo: solo servicios "Consulta*" cuentan como oferta (los
   "Procedimiento"/Dolor no); sábado incluido; % bloqueos = bloqueos / oferta bruta;
   meta de bloqueos 15%.
+- **Feriados** (desde el 30/11/2026): los días de la tabla `Feriado` (editable en
+  `/admin/`, cargada con los feriados de Chile 2026–2027) no cuentan oferta ni en el
+  historial ni en `recalcular_oferta_mes`, porque Sked24 no los bloquea. Octubre 2026 no
+  se recalculó (decisión del usuario): su historial sigue incluyendo el 12/10 y el 31/10.
 
 ### Plantel de médicos incluidos en el cálculo (decisiones del usuario, 11/2026)
 
@@ -235,6 +282,8 @@ entorno (Railway / local) y regenerarlas, porque se compartieron en un chat.
 - Experiencia Paciente (Total / ACHS / No Ley, acumulado del mes).
 - % Usabilidad Autopago de la semana.
 - Venta de la semana (para la tabla de Metas).
+- Para la Proyección: presupuesto del mes y real del mismo mes del año anterior
+  (línea Consultas Médicas de la tabla de gerencia) y si hay días de media jornada.
 
 **Cada mes (cierre):**
 - Venta real final del mes y del mismo mes año anterior.
