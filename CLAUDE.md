@@ -116,11 +116,16 @@ el sistema tiene:
 - **Sistema en general** (modelos, pantallas, roles, despliegue) → `DOCUMENTACION.md`
   (su texto principal es de julio 2026; lo más nuevo está en los otros dos documentos).
 
-## Pendientes al 30/11/2026
-- **Usabilidad Autopago, semana del 16 al 21 de noviembre**: el usuario aún no entrega el
-  dato. Cuando llegue, agregarlo a la diapositiva 6 de la reunión del **23/11/2026**
-  (después de "9 al 14 Nov") y recalcular el promedio de noviembre. Si se arma la reunión
-  del 30/11 antes, esa semana también falta allí.
+## Pendientes al 21/12/2026
+- **Usabilidad Autopago, semana del 14 al 19 de diciembre** (al 21/12/2026): falta el
+  dato. Cuando llegue, agregarlo a la diapositiva 8 de la reunión del **21/12/2026**
+  (después de "7 al 12 Dic") y recalcular el promedio de diciembre. (La de 16–21 Nov ya
+  estaba cargada.)
+- **Railway `railway.json` deja de funcionar el 01/01/2027** (aviso de la CLI): migrar a
+  `.railway/railway.ts` (`railway config migrate`) antes de esa fecha, conservando el
+  collectstatic en build y el migrate en preDeploy.
+- Última reunión creada: **21/12/2026** (resumen del 1 al 19 dic; la del 14/12 se armó
+  pero no se realizó).
 - **Maqueta de asignación de boxes**: esperando comentarios del usuario
   (ver `ASIGNACION_BOXES.md`, sección 9, para las preguntas abiertas).
 - **API de Sked24**: sin avance; falta que soporte entregue los endpoints. La guía en PDF
