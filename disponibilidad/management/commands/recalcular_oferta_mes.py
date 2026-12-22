@@ -35,8 +35,9 @@ def _norm(s):
 def grupo(e):
     """Agrupa especialidades como en las diapositivas de reunión (e ya normalizada)."""
     if "TRAUMATOLOG" in e or "TRAMATOLOG" in e: return "TRAUMATOLOGIA"
+    # Antes que CIRUGIA: "Cirugía Coloproctología" (Bello, Inostroza Levy) es coloproctología.
+    if "PROCTOLOG" in e: return "COLOPROCTOLOGO"
     if e.startswith("CIRUGIA") or e == "CIRUJANO": return "CIRUGIA"
-    if e == "COLOPROCTOLOGIA": return "COLOPROCTOLOGO"
     if "NEUROCIRUJ" in e: return "NEUROCIRUGIA"
     if "FORMACION" in e: return "MEDICINA GENERAL"
     if e.startswith("GINECOLOGIA") or e.startswith("ECOGRAFISTA"): return "GINECOLOGIA"
