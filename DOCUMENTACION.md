@@ -175,10 +175,12 @@ anónimo recibe 403 en vez de ser redirigido a login.
 
 ## 10. Despliegue (Railway)
 
-- **Build**: `railway.json` → `build.buildCommand` corre `collectstatic` (debe ir en el
+- **Configuración**: `.railway/railway.ts` (desde el 21/12/2026; antes `railway.json`).
+  Se aplica con `railway config apply`; no hace falta para el deploy automático por push.
+- **Build**: `buildCommand` corre `collectstatic` (debe ir en el
   *build*, no en el pre-deploy, porque el pre-deploy corre en un contenedor efímero
   distinto al que finalmente sirve tráfico — los archivos generados ahí no persisten).
-- **Pre-deploy**: `deploy.preDeployCommand` corre `migrate --noinput`.
+- **Pre-deploy**: `preDeploy` corre `migrate --noinput`.
 - **Variables de entorno del servicio `web`**: `SECRET_KEY`, `DEBUG=False`,
   `ALLOWED_HOSTS`, `DATABASE_URL` (referencia a `Postgres.DATABASE_URL`),
   `RAILWAY_PUBLIC_DOMAIN` (referencia automática).

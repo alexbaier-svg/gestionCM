@@ -19,9 +19,14 @@ Sistema web para gestionar la operación diaria de un centro médico:
 - **Base de datos**: SQLite en desarrollo local / offline. PostgreSQL en producción (Railway).
 - **Despliegue**: Railway, ya configurado y en producción en `https://gestioncm.asisteme.cl`
   (dominio propio verificado, deploy automático desde GitHub en cada push a `master`).
-  `railway.json` define `build.buildCommand` (collectstatic, debe ir en build porque
-  preDeployCommand corre en un contenedor efímero distinto al que sirve tráfico) y
-  `deploy.preDeployCommand` (migrate).
+  La configuración del servicio vive en `.railway/railway.ts` (Infraestructura como
+  Código; reemplazó a `railway.json` el 21/12/2026, que Railway deja de leer el
+  01/01/2027): `buildCommand` (collectstatic, debe ir en build porque el pre-deploy corre
+  en un contenedor efímero distinto al que sirve tráfico), `preDeploy` (migrate) y
+  `start` (gunicorn). Las variables de entorno **no** las maneja ese archivo
+  (`managed: false`). Si se cambia, aplicar con `railway config plan` y luego
+  `railway config apply` (requiere `npm install railway --no-save --no-package-lock`;
+  **no** crear `package.json` en el repo, para que Railpack siga detectando Python).
 - **Autenticación**: Sistema de usuarios de Django con grupos/roles.
 
 ## Diseño de la interfaz (decisión con el usuario)
@@ -121,9 +126,6 @@ el sistema tiene:
   dato. Cuando llegue, agregarlo a la diapositiva 8 de la reunión del **21/12/2026**
   (después de "7 al 12 Dic") y recalcular el promedio de diciembre. (La de 16–21 Nov ya
   estaba cargada.)
-- **Railway `railway.json` deja de funcionar el 01/01/2027** (aviso de la CLI): migrar a
-  `.railway/railway.ts` (`railway config migrate`) antes de esa fecha, conservando el
-  collectstatic en build y el migrate en preDeploy.
 - Última reunión creada: **21/12/2026** (resumen del 1 al 19 dic; la del 14/12 se armó
   pero no se realizó).
 - **Maqueta de asignación de boxes**: esperando comentarios del usuario

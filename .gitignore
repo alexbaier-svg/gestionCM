@@ -33,3 +33,8 @@ Thumbs.db
 
 # Claude Code local
 .claude/
+
+# SDK de Railway (solo para railway config plan/apply local)
+node_modules/
+# Respaldo local del cutover de Railway (para railway config migrate undo)
+.railway/.cac-migration.json
