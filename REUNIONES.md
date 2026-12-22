@@ -5,33 +5,60 @@ computador** (sin el historial de chat de este equipo) pueda retomar el trabajo 
 construir las reuniones de "Reunión semanal" sin perder contexto. Léelo primero antes
 de tocar nada de `presentacion/` o `disponibilidad/`.
 
-## 0. Cómo dejar el otro equipo listo (una sola vez)
+## 0. Preparar cualquier computador (revisar al inicio de cada sesión)
 
-1. Clonar el repo: `git clone https://github.com/alexbaier-svg/gestionCM.git`
-2. Crear entorno virtual e instalar dependencias:
+Se trabaja desde distintos computadores (Windows) y no se sabe cuál será el próximo.
+Al empezar, **comprobar** que todo esté, en vez de suponerlo. Así quedó resuelto el
+21/12/2026 en un equipo que no tenía nada:
+
+1. **Comprobar las herramientas** en PowerShell: `git --version`, `node --version`,
+   `railway.cmd --version`, `python --version` (3.13). Si falta alguna:
    ```
-   python -m venv .venv
-   .venv\Scripts\pip install -r requirements.txt
+   winget install --id Git.Git -e --silent --accept-package-agreements --accept-source-agreements
+   winget install --id OpenJS.NodeJS.LTS -e --silent --accept-package-agreements --accept-source-agreements
+   npm i -g @railway/cli        # Railway NO está en winget
    ```
-3. Autenticarse en Railway (NO copiar claves a mano — queda ligado a la cuenta):
+2. **Refrescar el PATH** de la terminal: una terminal (o VS Code) abierta antes de
+   instalar no ve los programas nuevos ("no se reconoce como nombre de un cmdlet",
+   o `""node"" no se reconoce`). Correr esto o reiniciar VS Code por completo:
    ```
-   railway login
-   railway link      # elegir el proyecto "responsible-renewal", servicio "web"
+   $env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
    ```
-4. Para correr comandos contra producción, obtener la URL pública de la base **en el
-   momento** (no guardarla en ningún archivo):
+3. **Usar `railway.cmd`, no `railway`**: PowerShell suele tener bloqueados los scripts
+   y `railway` abre `railway.ps1`. `railway.cmd` funciona siempre.
+4. **Repo**: si no está, `git clone https://github.com/alexbaier-svg/gestionCM.git`; si
+   está, `git fetch` + `git pull --ff-only`. El primer `git push` abre el navegador para
+   entrar a GitHub (Git Credential Manager) y queda guardado. Desde Claude Code funciona
+   con `$env:GIT_TERMINAL_PROMPT="1"; $env:GCM_INTERACTIVE="always"; git push origin master`.
+5. **Entorno de Python**: un `.venv` traído de otro computador **no sirve** (apunta al
+   Python de otro usuario: `did not find executable at C:\Users\<otro>\...`). Recrearlo:
    ```
-   railway variables --service Postgres --json
+   python -m venv .venv --clear
+   .venv\Scripts\python.exe -m pip install -r requirements.txt
    ```
-   Buscar `DATABASE_PUBLIC_URL` (la interna `postgres.railway.internal` no resuelve
-   fuera de la red de Railway). Usarla así, solo en memoria de la sesión de la terminal:
+6. **Railway** (NO copiar claves a mano; queda ligado a la cuenta). Lo hace el usuario,
+   porque abre el navegador:
    ```
-   DATABASE_URL="<DATABASE_PUBLIC_URL>" DJANGO_SETTINGS_MODULE=config.settings \
-     python manage.py shell -c "..."
+   railway.cmd login            # o: railway.cmd login --browserless
+   railway.cmd link             # proyecto responsible-renewal, entorno production, servicio web
    ```
-5. Local (SQLite) sirve solo para **desarrollo de código** (importador, plantillas,
+   Comprobar con `railway.cmd whoami` y `railway.cmd status`.
+7. **Correr cosas contra producción**: usar `scripts\prod.ps1` (en el repo). Obtiene
+   `DATABASE_PUBLIC_URL` en el momento y la deja solo en memoria (la interna
+   `postgres.railway.internal` no resuelve fuera de Railway):
+   ```
+   .\scripts\prod.ps1 -Script C:\ruta\al\scratchpad\script.py
+   .\scripts\prod.ps1 -Script manage -ManageArgs recalcular_oferta_mes,--mes,2026-12,--oferta,ExportarOferta-20261222.xlsx,--bloqueos,ExportarBloqueos-20261222.xlsx
+   ```
+   En PowerShell 5.1, un mensaje de commit con comillas dobles dentro de un here-string
+   rompe los argumentos de git: escribirlo sin comillas.
+8. Local (SQLite) sirve solo para **desarrollo de código** (importador, plantillas,
    modelos): `python manage.py migrate` + `python manage.py runserver`. No contiene
    reuniones ni datos reales, y no es necesario copiarlos desde producción (ver sección 2).
+9. **Archivos que no viajan por git** (están en `.gitignore`): los Excel de
+   Oferta/Bloqueos, `AGENDA.xlsx`, `BOX.xlsx`, los CSV de citas y la guía PDF de Sked24.
+   El usuario los deja en la carpeta del equipo donde se trabaje; la oferta y los
+   bloqueos de la semana además se suben por el importador del sitio.
 
 **Nunca** commitear `DATABASE_URL`, contraseñas de Postgres, ni `SECRET_KEY` al repo —
 están en `.gitignore` (`.env*`) a propósito. Si alguna vez quedan en un script de
@@ -61,12 +88,15 @@ Relaciones útiles: `Reunion.diapositivas` (related_name; no `diapositiva_set`).
 2. Escribir un script Python autocontenido en el scratchpad de la sesión (no en el
    repo) que haga el cálculo o cree/actualice `Reunion`/`Diapositiva`. Modificar solo
    las claves necesarias del `contexto`, sin reemplazarlo completo.
-3. Correrlo contra producción (con `DATABASE_URL` apuntando a `DATABASE_PUBLIC_URL`,
-   solo en memoria de la terminal) y verificar el `contexto` guardado:
+3. Correrlo contra producción con `scripts\prod.ps1` (sección 0, punto 7) y verificar
+   el `contexto` guardado:
    ```
-   DATABASE_URL="<DATABASE_PUBLIC_URL>" DJANGO_SETTINGS_MODULE=config.settings \
-     python manage.py shell -c "exec(open(r'RUTA_SCRATCHPAD\script.py', encoding='utf-8').read())"
+   .\scripts\prod.ps1 -Script RUTA_SCRATCHPAD\script.py
    ```
+   Para comprobar que las diapositivas se ven, renderizar el visor con el cliente de
+   pruebas de Django (`Client().force_login(superusuario)` y
+   `/presentacion/<id>/?diapositiva=N` para N = 1..total) y buscar las cifras en el
+   HTML: solo lectura, sin tocar el sitio.
 4. Local solo se usa para probar **cambios de código** (plantillas, importador). Si la
    plantilla cambia, hay commit + push a `master` para que Railway la despliegue.
 
@@ -292,12 +322,37 @@ entorno (Railway / local) y regenerarlas, porque se compartieron en un chat.
 - % Ocupación Infraestructura del mes siguiente (y si hay ingresos/egresos de médicos
   que informar).
 
-## 6. Pendientes conocidos (a la fecha de este documento)
+### Lecciones de la reunión del 21/12/2026 (resumen de varias semanas)
 
-- **Usabilidad Autopago de noviembre**: el usuario la entrega al final del mes. Falta
-  también el dato de 1–3 oct.
-- **Reuniones creadas hasta ahora**: 12/10, 19/10, 26/10, cierre de octubre (02/11, con
-  proyección de noviembre) y 09/11. La siguiente es la semana del 16 al 21 de noviembre.
+- **Semanas sin reunión**: cuando no hubo reunión (el 14/12 se armó pero no se realizó),
+  la siguiente resume el mes hasta el sábado anterior. Estructura usada el 21/12:
+  Ocupación · Oferta **acumulada del 1 al 19** · Oferta proyección de la semana en curso ·
+  Comparativo con **todas** las semanas del mes + la en curso · Meta · Proyección ·
+  Experiencia · Autopago. Script de referencia: se armó desde el historial
+  `OfertaDiaria` (agrupado con `grupo()` de `recalcular_oferta_mes`), copiando el
+  `contexto` de la reunión anterior y cambiando solo las claves necesarias.
+- **Los Excel de Sked24 solo traen lo vigente desde hoy**: no sirven para recalcular
+  semanas ya pasadas (con los archivos del 22/12, la semana 14–19 daba 2.615 de oferta
+  en vez de 3.536). Las semanas pasadas salen del historial `OfertaDiaria`, que guarda lo
+  importado el lunes de cada semana. Si un lunes no se importó, esa semana queda con la
+  proyección calculada antes.
+- **Agrupación de especialidades**: "Cirugía Coloproctología" (Bello, Inostroza Levy) se
+  contaba en Cirugía y Coloproctología mostraba solo a Alcalde (100% de bloqueo con 8
+  cupos). Corregido el 21/12/2026 en `grupo()`; las reuniones hasta el 14/12 quedaron
+  con la agrupación antigua. Si una especialidad sale con 100% y muy pocos cupos,
+  revisar la agrupación antes de presentarla.
+- Antes de validar un cálculo nuevo, recalcular un período ya publicado y comprobar que
+  da lo mismo (el 21/12: 1–12 dic = 5.520 / 510, igual a la reunión del 14/12).
+
+## 6. Pendientes conocidos (al 21/12/2026)
+
+- **Usabilidad Autopago 14–19 dic**: falta; agregarla a la diapositiva 8 de la reunión
+  del 21/12/2026 y recalcular el promedio de diciembre. Noviembre está completo (4
+  semanas, promedio 60,64%). Sigue faltando el dato de 1–3 oct.
+- **Reuniones creadas hasta ahora**: 12/10, 19/10, 26/10, cierre de octubre (02/11),
+  09/11, 16/11, 23/11, cierre de noviembre (30/11), 14/12 (armada, no realizada) y
+  **21/12** (resumen del 1 al 19 dic; id 20 en el sitio). La siguiente: cierre de
+  diciembre, con la venta real final del mes.
 - Plantilla `meta_agosto.html`: el título del gráfico es `titulo_grafico` y por defecto
   "Meta" (no fijar el mes en el título).
 

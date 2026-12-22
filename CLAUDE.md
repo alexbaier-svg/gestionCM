@@ -98,7 +98,7 @@ Modelo **mixto**, acordado con el usuario:
 - Los archivos fuente (`AGENDA.xlsx`, `BOX.xlsx`, los CSV de citas) **no se versionan** — están
   en `.gitignore` porque traen datos de contacto del personal médico y/o de pacientes.
 
-## Estado del proyecto (al 30/11/2026)
+## Estado del proyecto (al 21/12/2026)
 En producción, con datos reales cargados y uso semanal. Las pantallas propias ya
 reemplazaron al admin de Django como interfaz principal. Además de lo descrito arriba,
 el sistema tiene:
@@ -135,13 +135,32 @@ el sistema tiene:
 - Datos por revisar: Contreras Neira Paola sin box; "Box 203" del Dr. Beneyte (probable
   error de tipeo); médicos creados con RUT provisorio `SIN-RUT-xxxx` (ver `REUNIONES.md`).
 
-## Notas para trabajar en este equipo
-- Git no tiene identidad configurada aquí; los commits se firman con la misma de los
+## Mantener los `.md` al día (regla del usuario, 21/12/2026)
+Se trabaja desde **distintos computadores** y no se sabe cuál será el próximo. Lo único
+que viaja entre ellos es el repositorio: el historial de chat y la memoria de Claude
+**no**. Por eso, en **cada sesión de trabajo**:
+- Al empezar: `git fetch` + `git pull --ff-only` (el otro equipo puede haber subido
+  cambios, incluidos estos `.md`) y leer el documento del tema antes de tocar nada.
+- Al terminar: actualizar los `.md` con lo decidido, lo hecho y lo pendiente (fechas
+  absolutas, ej. "21/12/2026", nunca "la semana pasada") y subirlos con commit + push.
+  Un cambio solo en documentación también despliega en Railway, pero sin efecto en el
+  sitio.
+- Qué va en cada uno: estado general y pendientes → `CLAUDE.md`; reuniones, cifras y
+  cómo preparar un computador → `REUNIONES.md`; sistema y despliegue →
+  `DOCUMENTACION.md`; asignación de boxes → `ASIGNACION_BOXES.md`.
+
+## Notas para trabajar en cualquier computador
+- **Preparar un equipo nuevo** (o uno donde falte algo): seguir `REUNIONES.md`,
+  sección 0. Hay que comprobar, no suponer, que estén Git, Node.js, Railway CLI y el
+  `.venv`: en el equipo usado el 21/12/2026 no había ninguno de los tres programas y el
+  `.venv` copiado de otro computador no funcionaba.
+- Git no tiene identidad configurada; los commits se firman con la misma de los
   anteriores: `git -c user.name="Baier" -c user.email="WG23343@woodgrain.com" commit ...`.
-- Hacer `git fetch` antes de subir: el otro equipo también sube cambios a `master`.
+- Hacer `git fetch` antes de subir: desde otros equipos también se suben cambios a
+  `master`.
 - Cada push a `master` despliega solo en Railway; subir solo cuando el usuario lo pida.
-- Node.js está instalado (`C:\Program Files\nodejs\node.exe`), útil para revisar
-  JavaScript (`node --check`) antes de publicar.
+- Node.js sirve para revisar JavaScript (`node --check`) antes de publicar y para
+  `railway config plan/apply`.
 
 ## Convenciones
 - Idioma de la interfaz y del código de dominio (modelos, variables de negocio): español.

@@ -38,3 +38,5 @@ Thumbs.db
 node_modules/
 # Respaldo local del cutover de Railway (para railway config migrate undo)
 .railway/.cac-migration.json
+# Guia de la API de Sked24 (documento del proveedor, no se versiona)
+API Guide _ Sked24 Support Portal.pdf
